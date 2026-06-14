@@ -1,0 +1,7 @@
+{
+  "id": "com.developer.astrogation",
+  "name": "Astrogation",
+  "version": "1.0.0",
+  "author": "WakeZero",
+  "description": "Granular maneuver node controls for KSP2 Redux."
+}

@@ -1,0 +1,69 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <Nullable>enable</Nullable>
+        <LangVersion>latest</LangVersion>
+        <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+        <Ksp2RootPath Condition="'$(KSP2_DIR)' != ''">$(KSP2_DIR)</Ksp2RootPath>
+        <Ksp2RootPath Condition="'$(KSP2_DIR)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Kerbal Space Program 2\</Ksp2RootPath>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- KSP2 Redux Assemblies -->
+        <Reference Include="Assembly-CSharp">
+            <HintPath>$(Ksp2RootPath)KSP2_x64_Data\Managed\Assembly-CSharp.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Harmony">
+            <HintPath>$(Ksp2RootPath)KSP2_x64_Data\Managed\0Harmony.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="ReduxLib">
+            <HintPath>$(Ksp2RootPath)KSP2_x64_Data\Managed\ReduxLib.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="SpaceWarp2">
+            <HintPath>$(Ksp2RootPath)KSP2_x64_Data\Managed\SpaceWarp2.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="SpaceWarp2.UI">
+            <HintPath>$(Ksp2RootPath)KSP2_x64_Data\Managed\SpaceWarp2.UI.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="UitkForKsp2">
+            <HintPath>$(Ksp2RootPath)KSP2_x64_Data\Managed\UitkForKsp2.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+
+        <!-- Native Unity Assemblies -->
+        <Reference Include="UnityEngine">
+            <HintPath>$(Ksp2RootPath)KSP2_x64_Data\Managed\UnityEngine.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="UnityEngine.CoreModule">
+            <HintPath>$(Ksp2RootPath)KSP2_x64_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="UnityEngine.UIElementsModule">
+            <HintPath>$(Ksp2RootPath)KSP2_x64_Data\Managed\UnityEngine.UIElementsModule.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="UnityEngine.TextRenderingModule">
+            <HintPath>$(Ksp2RootPath)KSP2_x64_Data\Managed\UnityEngine.TextRenderingModule.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="UnityEngine.UIModule">
+            <HintPath>$(Ksp2RootPath)KSP2_x64_Data\Managed\UnityEngine.UIModule.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="UnityEngine.UI">
+            <HintPath>$(Ksp2RootPath)KSP2_x64_Data\Managed\UnityEngine.UI.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+    </ItemGroup>
+
+    <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+        <Copy SourceFiles="$(TargetDir)$(ProjectName).dll" DestinationFolder="$(Ksp2RootPath)Mods\Astrogation\" />
+        <Copy SourceFiles="$(ProjectDir)swinfo.json" DestinationFolder="$(Ksp2RootPath)Mods\Astrogation\" />
+    </Target>
+</Project>

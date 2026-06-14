@@ -1,0 +1,14 @@
+bin/
+obj/
+/dist/
+/release/
+/packages/
+riderModule.iml
+/_ReSharper.Caches/
+.idea/
+.vscode/
+*.user
+*.userosscache
+*.sln.docstates
+Thumbs.db
+.DS_Store

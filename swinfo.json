@@ -1,0 +1,24 @@
+﻿{
+  "spec": "2.0",
+  "mod_id": "Astrogation",
+  "name": "Astrogation",
+  "author": "WakeZero",
+  "version": "1.0.0",
+  "description": "Granular maneuver node controls for KSP2 Redux.",
+  "source": "https://github.com/WakeZero/Astrogation",
+  "ksp2_version": {
+    "min": "0.2.3.0",
+    "max": "*"
+  },
+  "dependencies": [
+    {
+      "id": "SpaceWarp2",
+      "version": {
+        "min": "2.0.0",
+        "max": "*"
+      }
+    }
+  ],
+  "conflicts": [],
+  "main_assembly": "Astrogation.dll"
+}
