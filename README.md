@@ -47,10 +47,28 @@ The post-build target copies `Astrogation.dll` and `swinfo.json` to:
 $(Ksp2RootPath)\Mods\Astrogation\
 ```
 
+To build a release archive without deploying to the game, set `KSP2_DIR` and run:
+
+```bash
+bash scripts/build-release.sh
+```
+
+Or, in PowerShell:
+
+```powershell
+.\scripts\build-release.ps1
+```
+
+The scripts create `dist/Astrogation-<version>.zip`. They require matching versions in
+`manifest.json` and `swinfo.json` and refuse to replace an archive unless `--force` (Bash)
+or `-Force` (PowerShell) is supplied. Bash also requires Python 3 and `zip`.
+Use `--output-dir <directory>` or `-OutputDirectory <directory>` to select another destination.
+
 ## Repository Layout
 
 ```text
 src/                  C# source files
+scripts/              Release build and packaging scripts
 Astrogation.csproj    Build configuration and KSP2/Redux references
 Astrogation.jpg       Screenshot
 swinfo.json           SpaceWarp mod metadata

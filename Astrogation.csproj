@@ -18,16 +18,8 @@
             <HintPath>$(Ksp2RootPath)KSP2_x64_Data\Managed\0Harmony.dll</HintPath>
             <Private>false</Private>
         </Reference>
-        <Reference Include="ReduxLib">
-            <HintPath>$(Ksp2RootPath)KSP2_x64_Data\Managed\ReduxLib.dll</HintPath>
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="SpaceWarp2">
-            <HintPath>$(Ksp2RootPath)KSP2_x64_Data\Managed\SpaceWarp2.dll</HintPath>
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="SpaceWarp2.UI">
-            <HintPath>$(Ksp2RootPath)KSP2_x64_Data\Managed\SpaceWarp2.UI.dll</HintPath>
+        <Reference Include="Ksp2Redux">
+            <HintPath>$(Ksp2RootPath)KSP2_x64_Data\Managed\Ksp2Redux.dll</HintPath>
             <Private>false</Private>
         </Reference>
         <Reference Include="UitkForKsp2">
@@ -62,7 +54,7 @@
         </Reference>
     </ItemGroup>
 
-    <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(SkipDeploy)' != 'true'">
         <Copy SourceFiles="$(TargetDir)$(ProjectName).dll" DestinationFolder="$(Ksp2RootPath)Mods\Astrogation\" />
         <Copy SourceFiles="$(ProjectDir)swinfo.json" DestinationFolder="$(Ksp2RootPath)Mods\Astrogation\" />
     </Target>
