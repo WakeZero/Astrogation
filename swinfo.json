@@ -3,7 +3,7 @@
   "mod_id": "Astrogation",
   "name": "Astrogation",
   "author": "WakeZero",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Granular maneuver node controls for KSP2 Redux.",
   "source": "https://github.com/WakeZero/Astrogation",
   "ksp2_version": {

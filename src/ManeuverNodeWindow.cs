@@ -80,10 +80,11 @@ namespace Astrogation
             options.IsHidingEnabled = false;
             options.BringToFrontOnPointerDown = false;
 
-            var document = Window.Create(options);
+            var rootElement = new VisualElement();
+            var document = Window.Create(options, rootElement);
             document.sortingOrder = -10;
             var window = document.gameObject.AddComponent<ManeuverNodeWindow>();
-            window._rootElement = document.rootVisualElement;
+            window._rootElement = rootElement;
             window._appBar = new FlightAppBarController(
                 "Astrogation",
                 ToolbarFlightButtonID,
