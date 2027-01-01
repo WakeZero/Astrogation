@@ -1,4 +1,5 @@
-﻿using KSP.Game;
+﻿using System.Globalization;
+using KSP.Game;
 using KSP.Sim.Maneuver;
 using UitkForKsp2.API;
 using UnityEngine;
@@ -100,9 +101,14 @@ namespace Astrogation
             if (!TryGetFlightContext(out var activeNode))
             {
                 _hadActiveManeuverNode = false;
-                _currentNodeData = null;
+                ClearCurrentNode();
                 IsWindowOpen = false;
                 return;
+            }
+
+            if (_currentNodeData != null && !ReferenceEquals(_currentNodeData, activeNode))
+            {
+                ClearCurrentNode();
             }
 
             if (!_hadActiveManeuverNode)
@@ -125,9 +131,12 @@ namespace Astrogation
 
         private void TryRegisterFlightAppBarButton()
         {
-            _appBar?.TryRegister(
-                DirectionMarkerIconResolver.ResolveSprite(DirectionMarker.ManeuverTarget),
-                IsWindowOpen);
+            if (_appBar is { IsRegistered: false })
+            {
+                _appBar.TryRegister(
+                    DirectionMarkerIconResolver.ResolveSprite(DirectionMarker.ManeuverTarget),
+                    IsWindowOpen);
+            }
         }
 
         private bool TryGetFlightContext(out ManeuverNodeData activeNode)
@@ -163,22 +172,47 @@ namespace Astrogation
         {
             var vector = nodeData.BurnVector;
             
-            // Update field values and set them to not trigger change events
-            if (_progradeField != null)
+            if (_progradeField != null && !IsEditing(_progradeField))
             {
-                _progradeField.SetValueWithoutNotify(vector.z.ToString("F2"));
+                ManeuverNodeWindowUi.SetFieldValue(_progradeField, vector.z.ToString("F2", CultureInfo.InvariantCulture));
             }
-            if (_normalField != null)
+            if (_normalField != null && !IsEditing(_normalField))
             {
-                _normalField.SetValueWithoutNotify(vector.y.ToString("F2"));
+                ManeuverNodeWindowUi.SetFieldValue(_normalField, vector.y.ToString("F2", CultureInfo.InvariantCulture));
             }
-            if (_radialField != null)
+            if (_radialField != null && !IsEditing(_radialField))
             {
-                _radialField.SetValueWithoutNotify(vector.x.ToString("F2"));
+                ManeuverNodeWindowUi.SetFieldValue(_radialField, vector.x.ToString("F2", CultureInfo.InvariantCulture));
             }
-            if (_startTimeField != null)
+            if (_startTimeField != null && !IsEditing(_startTimeField))
             {
-                _startTimeField.SetValueWithoutNotify(ManeuverTimeFormatter.FormatGameTime(nodeData.Time - GetCurrentUniversalTime()));
+                ManeuverNodeWindowUi.SetFieldValue(
+                    _startTimeField,
+                    ManeuverTimeFormatter.FormatGameTime(nodeData.Time - GetCurrentUniversalTime()));
+            }
+        }
+
+        private static bool IsEditing(TextField field)
+        {
+            return field.panel?.focusController?.focusedElement is VisualElement focused &&
+                   field.Contains(focused);
+        }
+
+        private void ClearCurrentNode()
+        {
+            if (_currentNodeData == null)
+            {
+                return;
+            }
+
+            _currentNodeData = null;
+            foreach (var field in new[] { _progradeField, _normalField, _radialField, _startTimeField })
+            {
+                if (field != null && IsEditing(field))
+                {
+                    field.panel?.focusController?.focusedElement?.Blur();
+                    break;
+                }
             }
         }
 
@@ -240,7 +274,7 @@ namespace Astrogation
 
         private void SetPrograde(string newValue)
         {
-            if (double.TryParse(newValue, out var value) && _currentNodeData != null)
+            if (ManeuverTimeFormatter.TryParseBurnComponent(newValue) is { } value && _currentNodeData != null)
             {
                 var burn = _currentNodeData.BurnVector;
                 burn.z = value;
@@ -250,7 +284,7 @@ namespace Astrogation
 
         private void SetNormal(string newValue)
         {
-            if (double.TryParse(newValue, out var value) && _currentNodeData != null)
+            if (ManeuverTimeFormatter.TryParseBurnComponent(newValue) is { } value && _currentNodeData != null)
             {
                 var burn = _currentNodeData.BurnVector;
                 burn.y = value;
@@ -260,7 +294,7 @@ namespace Astrogation
 
         private void SetRadial(string newValue)
         {
-            if (double.TryParse(newValue, out var value) && _currentNodeData != null)
+            if (ManeuverTimeFormatter.TryParseBurnComponent(newValue) is { } value && _currentNodeData != null)
             {
                 var burn = _currentNodeData.BurnVector;
                 burn.x = value;

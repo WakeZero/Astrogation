@@ -22,6 +22,7 @@ namespace Astrogation
         }
 
         public bool IsSyncing { get; private set; }
+        public bool IsRegistered => _isRegistered;
 
         /// <summary>
         /// The flight AppBar is created after mod initialization, so registration is delayed until

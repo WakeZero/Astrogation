@@ -11,6 +11,8 @@ namespace Astrogation
     /// </summary>
     internal static class ManeuverTimeFormatter
     {
+        private static readonly double MaxGameTimeSeconds = System.TimeSpan.MaxValue.TotalSeconds;
+        
         private const double SecondsPerKerbinDay = 21600;
         private const double KerbinDaysPerYear = 426;
         private const double KerbinMonthsPerYear = 12;
@@ -43,7 +45,7 @@ namespace Astrogation
         {
             if (TryParseNumber(value) is { } seconds)
             {
-                return seconds;
+                return IsValidGameTime(seconds) ? seconds : null;
             }
 
             var normalized = value.Trim().ToLowerInvariant();
@@ -62,17 +64,38 @@ namespace Astrogation
 
         public static double? TryParseGameTimeStep(string value)
         {
-            return TryParseDurationUnits(value) ?? TryParsePositiveNumber(value);
+            var seconds = TryParseDurationUnits(value) ?? TryParsePositiveNumber(value);
+            return seconds.HasValue && IsValidGameTime(seconds.Value) ? seconds : null;
         }
 
         public static double? TryParseNumber(string value)
         {
-            return double.TryParse(value, out var parsed) ? parsed : null;
+            var parsedSuccessfully =
+                double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) ||
+                double.TryParse(value, NumberStyles.Float, CultureInfo.CurrentCulture, out parsed);
+            return parsedSuccessfully && IsFinite(parsed) ? parsed : null;
         }
 
         public static double? TryParsePositiveNumber(string value)
         {
-            return double.TryParse(value, out var parsed) && parsed > 0 ? parsed : null;
+            return TryParseNumber(value) is { } parsed && parsed > 0 ? parsed : null;
+        }
+
+        public static double? TryParseBurnComponent(string value)
+        {
+            return TryParseNumber(value) is { } parsed && System.Math.Abs(parsed) <= float.MaxValue
+                ? parsed
+                : null;
+        }
+
+        public static bool IsFinite(double value)
+        {
+            return !double.IsNaN(value) && !double.IsInfinity(value);
+        }
+
+        private static bool IsValidGameTime(double value)
+        {
+            return IsFinite(value) && value >= 0 && value <= MaxGameTimeSeconds;
         }
 
         public static string FormatStepValue(double value)
@@ -101,7 +124,8 @@ namespace Astrogation
                 return null;
             }
 
-            return years * SecondsPerKerbinYear + days * SecondsPerKerbinDay + timeSeconds;
+            var totalSeconds = years * SecondsPerKerbinYear + days * SecondsPerKerbinDay + timeSeconds;
+            return IsValidGameTime(totalSeconds) ? totalSeconds : null;
         }
 
         private static bool TryConsumeWholeNumberUnit(ref string text, char unit, out long value)
@@ -157,7 +181,7 @@ namespace Astrogation
 
             var totalSeconds = 0d;
             var index = 0;
-            var lastUnitOrder = int.MaxValue;
+            var lastUnitOrder = -1;
             var usedUnits = new HashSet<char>();
             while (index < text.Length)
             {
@@ -188,7 +212,7 @@ namespace Astrogation
                     return null;
                 }
 
-                if (!usedUnits.Add(unit) || unitOrder >= lastUnitOrder)
+                if (!usedUnits.Add(unit) || unitOrder <= lastUnitOrder)
                 {
                     return null;
                 }
@@ -197,7 +221,7 @@ namespace Astrogation
                 totalSeconds += amount * secondsPerUnit;
             }
 
-            return totalSeconds > 0 ? totalSeconds : null;
+            return totalSeconds > 0 && IsValidGameTime(totalSeconds) ? totalSeconds : null;
         }
 
         private static bool TryGetDurationUnit(char unit, out double secondsPerUnit, out int unitOrder)
