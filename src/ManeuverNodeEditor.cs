@@ -15,8 +15,13 @@ namespace Astrogation
 
         public static bool TrySetBurnVector(ManeuverNodeData nodeData, Vector3 newBurnVector)
         {
+            if (!IsFinite(newBurnVector))
+            {
+                return false;
+            }
+
             var change = newBurnVector - nodeData.BurnVector;
-            if (change.sqrMagnitude <= 0)
+            if (!IsFinite(change) || change.sqrMagnitude <= 0)
             {
                 return false;
             }
@@ -37,6 +42,11 @@ namespace Astrogation
 
         public static bool TrySetTime(ManeuverNodeData nodeData, double newTime)
         {
+            if (!ManeuverTimeFormatter.IsFinite(newTime) || newTime < 0)
+            {
+                return false;
+            }
+
             var maneuverProvider = GameManager.Instance?.Game?.SpaceSimulation?.Maneuvers;
             if (maneuverProvider == null)
             {
@@ -49,6 +59,13 @@ namespace Astrogation
                 $"Updating maneuver time via ManeuverProvider.UpdateTimeOnNode (gizmos={lookupGizmoValues.Count}, newTime={newTime:F2})");
             maneuverProvider.UpdateTimeOnNode(nodeData, newTime, lookupGizmoValues);
             return true;
+        }
+
+        private static bool IsFinite(Vector3 vector)
+        {
+            return ManeuverTimeFormatter.IsFinite(vector.x) &&
+                   ManeuverTimeFormatter.IsFinite(vector.y) &&
+                   ManeuverTimeFormatter.IsFinite(vector.z);
         }
 
         /// <summary>

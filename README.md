@@ -13,6 +13,9 @@ It provides direct prograde, normal, radial, and node-time adjustments with conf
 - Editable increment fields, including duration units for time such as `1s`, `5m`, `2h`, `1d`, `1M`, and `1y`.
 - Draggable window with close/reopen behavior.
 
+Maneuver value edits apply on Enter or when the field loses focus. Decimal input accepts
+`.` and the current locale's decimal separator, without thousands separators.
+
 ## Requirements
 
 - Kerbal Space Program 2 with Redux.

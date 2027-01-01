@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static System.String;
@@ -33,7 +34,7 @@ namespace Astrogation
                 "Prograde (m/s)",
                 DirectionMarker.Retrograde,
                 DirectionMarker.Prograde,
-                Format("{0:F2}", currentNodeVector.z),
+                Format(CultureInfo.InvariantCulture, "{0:F2}", currentNodeVector.z),
                 new Color(0.0f, 1.0f, 0.4f),
                 1.0,
                 onProgradeChanged);
@@ -43,7 +44,7 @@ namespace Astrogation
                 "Normal (m/s)",
                 DirectionMarker.AntiNormal,
                 DirectionMarker.Normal,
-                Format("{0:F2}", currentNodeVector.y),
+                Format(CultureInfo.InvariantCulture, "{0:F2}", currentNodeVector.y),
                 new Color(1.0f, 0.3f, 0.6f),
                 1.0,
                 onNormalChanged);
@@ -53,7 +54,7 @@ namespace Astrogation
                 "Radial (m/s)",
                 DirectionMarker.AntiRadial,
                 DirectionMarker.Radial,
-                Format("{0:F2}", currentNodeVector.x),
+                Format(CultureInfo.InvariantCulture, "{0:F2}", currentNodeVector.x),
                 new Color(0.2f, 0.6f, 1.0f),
                 1.0,
                 onRadialChanged);
@@ -70,7 +71,8 @@ namespace Astrogation
                 ManeuverTimeFormatter.TryParseGameTime,
                 ManeuverTimeFormatter.FormatGameTime,
                 ManeuverTimeFormatter.TryParseGameTimeStep,
-                "1s");
+                "1s",
+                value => System.Math.Max(0, value));
 
             var closeButton = CreateCloseButton(close);
             root.Add(closeButton);
@@ -87,7 +89,21 @@ namespace Astrogation
         {
             if (_directionMarkersResolved)
             {
-                return;
+                foreach (var sprite in _directionMarkerSprites.Values)
+                {
+                    if (sprite == null)
+                    {
+                        _directionMarkersResolved = false;
+                        break;
+                    }
+                }
+
+                if (_directionMarkersResolved)
+                {
+                    return;
+                }
+
+                _directionMarkerSprites.Clear();
             }
 
             _directionMarkersResolved = true;
@@ -97,6 +113,15 @@ namespace Astrogation
                 {
                     _directionMarkersResolved = false;
                 }
+            }
+        }
+
+        public static void SetFieldValue(TextField field, string value)
+        {
+            if (field.value != value)
+            {
+                field.SetValueWithoutNotify(value);
+                SetFieldValidation(field, true);
             }
         }
 
@@ -164,10 +189,11 @@ namespace Astrogation
             System.Func<string, double?>? parseValue = null,
             System.Func<double, string>? formatValue = null,
             System.Func<string, double?>? parseStep = null,
-            string? defaultStepText = null)
+            string? defaultStepText = null,
+            System.Func<double, double>? normalizeResult = null)
         {
-            parseValue ??= ManeuverTimeFormatter.TryParseNumber;
-            formatValue ??= value => Format("{0:F2}", value);
+            parseValue ??= ManeuverTimeFormatter.TryParseBurnComponent;
+            formatValue ??= value => Format(CultureInfo.InvariantCulture, "{0:F2}", value);
             parseStep ??= ManeuverTimeFormatter.TryParsePositiveNumber;
             defaultStepText ??= ManeuverTimeFormatter.FormatStepValue(defaultStep);
 
@@ -186,6 +212,7 @@ namespace Astrogation
             var textField = new TextField
             {
                 value = defaultValue,
+                isDelayed = true,
                 style =
                 {
                     color = labelColor,
@@ -279,9 +306,19 @@ namespace Astrogation
                 if (val.HasValue)
                 {
                     var step = GetStep();
-                    var newValue = formatValue(val.Value + step * multiplier);
-                    textField.SetValueWithoutNotify(newValue);
-                    onValueChanged(newValue);
+                    var result = val.Value + step * multiplier;
+                    if (!ManeuverTimeFormatter.IsFinite(result))
+                    {
+                        return;
+                    }
+
+                    result = normalizeResult?.Invoke(result) ?? result;
+                    if (parseValue(result.ToString("R", CultureInfo.InvariantCulture)).HasValue)
+                    {
+                        var newValue = formatValue(result);
+                        textField.SetValueWithoutNotify(newValue);
+                        onValueChanged(newValue);
+                    }
                 }
             }
         }
@@ -362,7 +399,7 @@ namespace Astrogation
 
         private Sprite? GetDirectionMarkerSprite(DirectionMarker marker)
         {
-            if (_directionMarkerSprites.TryGetValue(marker, out var cachedSprite))
+            if (_directionMarkerSprites.TryGetValue(marker, out var cachedSprite) && cachedSprite != null)
             {
                 return cachedSprite;
             }
